@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>EDFA Chart Studio · 界面预览</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14243a;
+      --muted: #718096;
+      --line: #e4eaf1;
+      --paper: #ffffff;
+      --canvas: #f4f7fb;
+      --nav: #101d31;
+      --blue: #2d67d8;
+      --teal: #0c9b99;
+      --orange: #ed9954;
+      --shadow: 0 14px 38px rgba(23, 45, 77, .065);
+      font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body { color: var(--ink); background: var(--canvas); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 72px 340px minmax(0, 1fr); min-height: 100vh; }
+    .rail { background: var(--nav); color: #b7c5d8; display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 22px 10px; position: sticky; top: 0; height: 100vh; }
+    .brand { width: 39px; height: 39px; border-radius: 13px; background: linear-gradient(140deg, #47c5bb, #3377db); color: white; display: grid; place-items: center; font-weight: 800; letter-spacing: -.08em; box-shadow: 0 7px 18px #0004; }
+    .rail-sep { width: 25px; height: 1px; background: #34435a; margin: 2px 0 0; }
+    .rail-icon { width: 42px; height: 42px; border: 0; border-radius: 12px; color: #8da0b9; background: transparent; display: grid; place-items: center; }
+    .rail-icon.active { color: white; background: #233a58; box-shadow: inset 3px 0 #51c6bb; }
+    .rail-icon svg { width: 21px; height: 21px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .rail-bottom { margin-top: auto; font-size: 10px; color: #7387a2; writing-mode: vertical-rl; letter-spacing: .22em; }
+    .inspector { background: #fbfcfe; border-right: 1px solid var(--line); height: 100vh; overflow-y: auto; scrollbar-width: thin; scrollbar-color: #c7d3e3 transparent; position: sticky; top: 0; padding: 26px 22px 36px; }
+    .inspector::-webkit-scrollbar, .content::-webkit-scrollbar { width: 8px; }
+    .inspector::-webkit-scrollbar-thumb, .content::-webkit-scrollbar-thumb { background: #c9d4e4; border-radius: 10px; }
+    .eyebrow { color: var(--teal); font-size: 11px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+    .inspector h1 { margin: 8px 0 5px; font-size: 22px; letter-spacing: -.045em; line-height: 1.3; }
+    .intro { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 0 0 25px; }
+    .section { border-top: 1px solid var(--line); padding: 20px 0 18px; }
+    .section-head { display: flex; align-items: center; gap: 9px; margin-bottom: 15px; }
+    .step { width: 25px; height: 25px; border-radius: 8px; display: grid; place-items: center; color: #2665c3; background: #e8f0fd; font-size: 11px; font-weight: 800; }
+    .section h2 { margin: 0; font-size: 13px; letter-spacing: .01em; }
+    .file-card { background: white; border: 1px solid var(--line); border-radius: 14px; padding: 13px; box-shadow: 0 6px 16px #243b6010; }
+    .file-top { display: flex; align-items: flex-start; gap: 11px; }
+    .file-icon { flex: 0 0 33px; height: 37px; border-radius: 9px; background: #e5f5ef; color: #218966; display: grid; place-items: center; font-weight: 800; font-size: 12px; }
+    .file-name { font-size: 12px; line-height: 1.45; font-weight: 700; word-break: break-all; }
+    .file-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .file-stats { display: flex; gap: 8px; margin-top: 13px; }
+    .pill { background: #eff4f9; color: #62758e; border-radius: 7px; padding: 5px 7px; font-size: 10px; font-weight: 650; }
+    .ghost-btn { width: 100%; margin-top: 10px; padding: 9px; background: #fff; color: #355b91; border: 1px solid #d5e0ee; border-radius: 9px; font-size: 11px; font-weight: 700; }
+    .field-label { display: flex; justify-content: space-between; color: #43536b; font-size: 11px; font-weight: 750; margin: 13px 0 7px; }
+    .field-label span:last-child { color: #98a5b5; font-weight: 500; }
+    .control { width: 100%; height: 36px; border: 1px solid #dfe7f0; border-radius: 9px; background: #fff; color: #223650; padding: 0 10px; outline: none; font-size: 12px; }
+    .control:focus { border-color: #70a4e9; box-shadow: 0 0 0 3px #2d67d81a; }
+    .selector { max-height: 174px; overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; background: white; scrollbar-width: thin; }
+    .option { display: flex; align-items: center; min-height: 34px; gap: 8px; padding: 6px 10px; border-bottom: 1px solid #f0f3f8; font-size: 11px; color: #3e5068; cursor: pointer; }
+    .option:last-child { border-bottom: 0; }
+    .option:hover { background: #f6f9fe; }
+    .option input { accent-color: var(--blue); width: 15px; height: 15px; margin: 0; }
+    .unit { margin-left: auto; color: #9cabbc; font-size: 10px; }
+    .select-row { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .switch-row { display: flex; background: #eaf0f7; border-radius: 10px; padding: 3px; gap: 3px; }
+    .switch-row button { flex: 1; border: 0; background: transparent; color: #6f8197; font-size: 11px; font-weight: 700; padding: 8px; border-radius: 8px; }
+    .switch-row button.active { background: white; color: #275bb3; box-shadow: 0 2px 8px #273d5f17; }
+    .scale-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 12px; }
+    .scale-fields .field-label { margin-top: 0; }
+    .note { color: #8a99ac; font-size: 10px; line-height: 1.6; margin: 9px 0 0; }
+    .title-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .title-fields .field-label { margin-top: 0; }
+    .title-fields .control { height: 33px; }
+    .text-link { background: none; border: 0; color: var(--blue); font-size: 11px; padding: 10px 0 0; font-weight: 700; }
+    .content { min-width: 0; height: 100vh; overflow-y: auto; padding: 27px clamp(22px, 3vw, 52px) 50px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-bottom: 25px; }
+    .crumb { color: #8c9aab; font-size: 11px; font-weight: 650; }
+    .crumb b { color: #38506e; }
+    .preview-badge { border: 1px solid #cce8df; background: #eaf8f3; color: #318366; padding: 7px 11px; border-radius: 999px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 20px; }
+    .hero h2 { margin: 6px 0 5px; font-size: clamp(22px, 2.15vw, 31px); letter-spacing: -.045em; }
+    .hero p { color: var(--muted); font-size: 12px; margin: 0; }
+    .actions { display: flex; align-items: center; gap: 8px; }
+    .primary-btn { background: var(--blue); border: 1px solid var(--blue); color: white; border-radius: 9px; padding: 10px 17px; font-size: 11px; font-weight: 800; box-shadow: 0 7px 15px #2d67d82a; white-space: nowrap; }
+    .secondary-btn { background: #fff; border: 1px solid #dfe6ef; color: #4a6280; border-radius: 9px; padding: 10px 15px; font-size: 11px; font-weight: 750; white-space: nowrap; }
+    .chart-card { background: white; border: 1px solid #e4ebf3; border-radius: 20px; box-shadow: var(--shadow); min-height: 620px; height: min(740px, calc(100vh - 180px)); display: flex; flex-direction: column; overflow: hidden; }
+    .chart-head { padding: 23px 28px 17px; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start; }
+    .chart-kicker { color: var(--teal); font-size: 10px; font-weight: 850; letter-spacing: .14em; }
+    .chart-head h3 { margin: 6px 0 3px; font-size: 20px; letter-spacing: -.03em; }
+    .chart-sub { color: var(--muted); font-size: 11px; }
+    .chart-tools { display: flex; gap: 6px; }
+    .tool { width: 30px; height: 30px; border: 1px solid #e3eaf2; background: #fff; border-radius: 8px; color: #75879e; display: grid; place-items: center; font-size: 16px; line-height: 1; }
+    .legend { padding: 0 28px 14px; display: flex; flex-wrap: wrap; gap: 15px; color: #50627a; font-size: 11px; }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-item i { width: 15px; height: 3px; border-radius: 3px; display: inline-block; }
+    .plot-wrap { position: relative; flex: 1; min-height: 390px; padding: 0 17px 9px; }
+    #chart { width: 100%; height: 100%; display: block; overflow: visible; }
+    .chart-foot { border-top: 1px solid #edf1f6; padding: 13px 28px; display: flex; justify-content: space-between; gap: 10px; color: #8a9aad; font-size: 10px; }
+    .dot { width: 6px; height: 6px; display: inline-block; border-radius: 50%; background: #44bb9d; margin-right: 6px; }
+    .analysis-card { background: white; border: 1px solid #e4ebf3; border-radius: 17px; box-shadow: var(--shadow); margin-top: 18px; padding: 20px 24px 10px; }
+    .analysis-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; }
+    .analysis-top h3 { margin: 0; font-size: 14px; }
+    .analysis-top span { color: #90a1b3; font-size: 10px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; min-width: 520px; border-collapse: collapse; font-size: 11px; }
+    th { text-align: left; color: #8b9bad; background: #f8fafc; padding: 10px 12px; font-size: 10px; font-weight: 750; }
+    td { padding: 11px 12px; border-bottom: 1px solid #edf1f6; color: #4e6078; }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: #263e5b; }
+    .spread { color: #238f84; background: #e9f8f4; border-radius: 6px; padding: 4px 7px; font-weight: 800; }
+    .toast { position: fixed; right: 24px; bottom: 24px; background: #1b2b41; color: white; padding: 12px 16px; border-radius: 10px; box-shadow: 0 10px 24px #11203930; font-size: 12px; opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease; z-index: 5; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 58px 300px minmax(0, 1fr); }
+      .rail { padding-inline: 7px; }
+      .inspector { padding-inline: 17px; }
+      .content { padding-inline: 22px; }
+      .chart-head { padding-inline: 20px; }
+      .legend { padding-inline: 20px; }
+    }
+    @media (max-width: 800px) {
+      .app { display: block; }
+      .rail { height: 58px; width: 100%; position: relative; flex-direction: row; justify-content: flex-start; padding: 8px 15px; gap: 10px; }
+      .brand { width: 34px; height: 34px; }
+      .rail-sep, .rail-bottom { display: none; }
+      .rail-icon { width: 34px; height: 34px; }
+      .inspector { height: auto; max-height: 340px; overflow-y: auto; position: relative; padding: 18px 20px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .inspector h1 { font-size: 18px; }
+      .intro { margin-bottom: 12px; }
+      .section { padding: 14px 0; }
+      .content { height: auto; overflow: visible; padding: 20px 16px 34px; }
+      .topbar { margin-bottom: 16px; }
+      .hero { align-items: flex-start; flex-direction: column; }
+      .chart-card { height: 630px; min-height: 630px; }
+    }
+    @media (max-width: 480px) {
+      .chart-head { flex-direction: column; gap: 9px; }
+      .chart-card { height: 585px; min-height: 585px; }
+      .plot-wrap { min-height: 340px; }
+      .chart-foot { padding-inline: 15px; }
+      .hero h2 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <nav class="rail" aria-label="导航预览">
+      <div class="brand" title="EDFA Chart Studio">E</div>
+      <div class="rail-sep"></div>
+      <button class="rail-icon active" aria-label="图表工作台"><svg viewBox="0 0 24 24"><path d="M3 3v18h18M6 16l5-5 3 3 6-7"/></svg></button>
+      <button class="rail-icon" aria-label="数据文件"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v5h5M8 12h8M8 16h8"/></svg></button>
+      <button class="rail-icon" aria-label="报告"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 15v2M12 11v6M16 8v9"/></svg></button>
+      <span class="rail-bottom">EDFA · STUDIO</span>
+    </nav>
+
+    <aside class="inspector" aria-label="图表设置">
+      <div class="eyebrow">Workspace / 01</div>
+      <h1>图表工作台</h1>
+      <p class="intro">选择数据、配置坐标轴，然后检查趋势与波动。</p>
+
+      <section class="section">
+        <div class="section-head"><span class="step">01</span><h2>数据源</h2></div>
+        <div class="file-card">
+          <div class="file-top"><div class="file-icon">XLS</div><div><div class="file-name">EDFA_压测数据_1000行样例.xlsx</div><div class="file-meta">工作表 · EDFA压测样例</div></div></div>
+          <div class="file-stats"><span class="pill">1,000 行数据</span><span class="pill">32 个字段</span></div>
+        </div>
+        <button class="ghost-btn" data-toast="这是界面预览，暂不读取文件">更换 Excel 文件</button>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><span class="step">02</span><h2>坐标轴与字段</h2></div>
+        <label class="field-label" for="field-search">主坐标轴 <span>可多选</span></label>
+        <input class="control" id="field-search" placeholder="搜索 OA / Pin / PUMP…" autocomplete="off">
+        <div class="selector" id="primary-list" aria-label="主坐标轴字段">
+          <label class="option"><input type="checkbox" value="OA1_Pin" checked><span>OA1_Pin</span><span class="unit">dBm</span></label>
+          <label class="option"><input type="checkbox" value="OA2_Pin"><span>OA2_Pin</span><span class="unit">dBm</span></label>
+          <label class="option"><input type="checkbox" value="OA3_Pin" checked><span>OA3_Pin</span><span class="unit">dBm</span></label>
+          <label class="option"><input type="checkbox" value="OA4_Pin"><span>OA4_Pin</span><span class="unit">dBm</span></label>
+          <label class="option"><input type="checkbox" value="OA1_Pout"><span>OA1_Pout</span><span class="unit">dBm</span></label>
+          <label class="option"><input type="checkbox" value="OA3_Gain"><span>OA3_Gain</span><span class="unit">dB</span></label>
+          <label class="option"><input type="checkbox" value="OA1_pump TMP"><span>OA1_pump TMP</span><span class="unit">℃</span></label>
+          <label class="option"><input type="checkbox" value="OA3_pump TMP"><span>OA3_pump TMP</span><span class="unit">℃</span></label>
+        </div>
+        <div class="select-row">
+          <div><label class="field-label" for="x-field">横轴</label><select class="control" id="x-field"><option>数据行序号</option><option>Elapsed_h</option><option>Test_Time</option><option>Time</option></select></div>
+          <div><label class="field-label" for="secondary-field">副轴</label><select class="control" id="secondary-field"><option>MT</option><option>无</option><option>OA1_pump TMP</option></select></div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><span class="step">03</span><h2>主轴显示范围</h2></div>
+        <div class="switch-row" id="scale-mode"><button class="active" data-mode="auto">自动</button><button data-mode="custom">自定义</button></div>
+        <div class="scale-fields">
+          <div><label class="field-label" for="span">显示跨度</label><input class="control" id="span" value="2.0" disabled></div>
+          <div><label class="field-label" for="tick">刻度间隔</label><input class="control" id="tick" value="0.2" disabled></div>
+        </div>
+        <p class="note">自定义范围仅影响图表显示，不改变原始测量值。</p>
+      </section>
+
+      <section class="section">
+        <div class="section-head"><span class="step">04</span><h2>标题设置</h2></div>
+        <div class="title-fields">
+          <div><label class="field-label" for="chart-title">图标题</label><input class="control" id="chart-title" value="PIN"></div>
+          <div><label class="field-label" for="x-title">横轴标题</label><input class="control" id="x-title" value=""></div>
+          <div><label class="field-label" for="primary-title">主轴标题</label><input class="control" id="primary-title" value="PIN (dBm)"></div>
+          <div><label class="field-label" for="secondary-title">副轴标题</label><input class="control" id="secondary-title" value="MT (℃)"></div>
+        </div>
+        <button class="text-link" id="reset-titles">恢复自动标题 ↗</button>
+      </section>
+    </aside>
+
+    <main class="content">
+      <div class="topbar"><div class="crumb">EDFA <span> / </span> <b>图表工作台</b> <span> / </span> 当前分析</div><span class="preview-badge">● 设计预览 · 未修改 Python GUI</span></div>
+      <div class="hero"><div><div class="eyebrow">Analysis canvas</div><h2>压力测试趋势分析</h2><p>宽幅图表持续占据主要视区，字段与显示设置收在左侧。</p></div><div class="actions"><button class="secondary-btn" data-toast="这是界面预览，暂不导出图片">导出 PNG</button><button class="primary-btn" id="generate">生成图表 →</button></div></div>
+
+      <section class="chart-card" aria-label="图表预览">
+        <div class="chart-head"><div><div class="chart-kicker">LIVE CHART PREVIEW</div><h3 id="display-title">PIN</h3><div class="chart-sub">OA 压力测试 · 示例数据 · 1,000 个采样点</div></div><div class="chart-tools"><button class="tool" title="放大预览" data-toast="正式 GUI 中可使用图表工具栏缩放">＋</button><button class="tool" title="重置预览" id="reset-chart">↺</button></div></div>
+        <div class="legend" id="legend"></div>
+        <div class="plot-wrap"><svg id="chart" role="img" aria-label="EDFA 压测趋势折线图"></svg></div>
+        <div class="chart-foot"><span><i class="dot"></i>示例趋势 · 仅用于查看界面排版</span><span>左轴：主测量值　 ·　 右轴：环境温度</span></div>
+      </section>
+
+      <section class="analysis-card" aria-label="主轴数据分析">
+        <div class="analysis-top"><h3>主轴数据分析</h3><span>最大值 − 最小值 = 实际波动</span></div>
+        <div class="table-scroll"><table><thead><tr><th>字段</th><th>最小值</th><th>最大值</th><th>实际波动</th><th>单位</th></tr></thead><tbody id="analysis-body"></tbody></table></div>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const palette = ['#2d67d8', '#16a8a3', '#8a6add', '#4987c4', '#ab6fa6', '#2f987f'];
+    const primaryInputs = $$('#primary-list input');
+    const selected = () => primaryInputs.filter(input => input.checked).map(input => input.value);
+    const unit = field => /Pin|Pout|Psig/i.test(field) ? 'dBm' : /Gain/i.test(field) ? 'dB' : /TMP|MT/i.test(field) ? '℃' : 'mA';
+    const metric = field => field.replace(/^OA\d+[_\s-]*/i, '').replaceAll('_', ' ').toUpperCase();
+    const autoTitles = () => {
+      const fields = selected();
+      const metrics = fields.map(metric);
+      const common = metrics.length && metrics.every(name => name === metrics[0]) ? metrics[0] : (metrics.every(name => name.startsWith('PUMP ')) ? 'PUMP' : '多个指标');
+      const units = [...new Set(fields.map(unit))];
+      $('#primary-title').value = fields.length ? common + (units.length === 1 ? ` (${units[0]})` : '（混合单位）') : '';
+      $('#chart-title').value = common || '图表预览';
+      $('#x-title').value = '';
+      const second = $('#secondary-field').value;
+      $('#secondary-title').value = second === '无' ? '' : `${metric(second)} (${unit(second)})`;
+    };
+    function toast(message) {
+      const el = $('#toast'); el.textContent = message; el.classList.add('show');
+      clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+    function pointValue(field, i, order) {
+      const base = /Pout/i.test(field) ? 0.4 : /Gain/i.test(field) ? 20.3 : /TMP/i.test(field) ? 27.1 : -19.7;
+      return base + order * 0.12 + Math.sin(i * .19 + order * 1.8) * .105 + Math.sin(i * .053 + order * 2.1) * .055 + Math.cos(i * .39 + order) * .018;
+    }
+    function render() {
+      const fields = selected();
+      if (!fields.length) { toast('请至少选择一个主轴字段'); return; }
+      $('#display-title').textContent = $('#chart-title').value || '图表预览';
+      const legend = $('#legend'); legend.innerHTML = '';
+      fields.forEach((field, index) => {
+        const item = document.createElement('span'); item.className = 'legend-item';
+        item.innerHTML = `<i style="background:${palette[index % palette.length]}"></i>${field}`;
+        legend.appendChild(item);
+      });
+      if ($('#secondary-field').value !== '无') {
+        const item = document.createElement('span'); item.className = 'legend-item';
+        item.innerHTML = `<i style="background:#ed9954"></i>${$('#secondary-field').value} · 右轴`;
+        legend.appendChild(item);
+      }
+      const svg = $('#chart');
+      const w = Math.max(640, svg.clientWidth || 800), h = Math.max(390, svg.clientHeight || 470);
+      svg.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const left = 68, right = 64, top = 17, bottom = 51, pw = w-left-right, ph = h-top-bottom;
+      const x = i => left + i / 139 * pw;
+      const y = value => top + ph * (1 - (value + 20.8) / 2.7);
+      const mtY = value => top + ph * (1 - (value - 18) / 26);
+      const frag = [];
+      frag.push(`<rect x="${left}" y="${top}" width="${pw}" height="${ph}" fill="#fcfdff" rx="3"/>`);
+      for (let i = 0; i <= 5; i++) {
+        const yy = top + ph * i / 5;
+        frag.push(`<line x1="${left}" y1="${yy}" x2="${left+pw}" y2="${yy}" stroke="#e8eef5" stroke-width="1"/>`);
+        frag.push(`<text x="${left-12}" y="${yy+4}" text-anchor="end" fill="#90a0b2" font-size="11">${(-18.1-i*.54).toFixed(1)}</text>`);
+        if ($('#secondary-field').value !== '无') frag.push(`<text x="${left+pw+12}" y="${yy+4}" fill="#d69b67" font-size="11">${(44-i*5.2).toFixed(0)}</text>`);
+      }
+      for (let i = 0; i <= 5; i++) {
+        const xx = left + pw * i / 5;
+        frag.push(`<line x1="${xx}" y1="${top}" x2="${xx}" y2="${top+ph}" stroke="#f0f3f8" stroke-width="1"/>`);
+        const label = $('#x-field').value === '数据行序号' ? String(1 + i*200).replace('1001', '1000') : $('#x-field').value === 'Elapsed_h' ? String(i*40) : `${String(8+i*2).padStart(2,'0')}:00`;
+        frag.push(`<text x="${xx}" y="${top+ph+25}" text-anchor="middle" fill="#90a0b2" font-size="11">${label}</text>`);
+      }
+      fields.forEach((field, order) => {
+        const path = Array.from({length:140}, (_,i) => `${i ? 'L':'M'}${x(i).toFixed(1)} ${y(pointValue(field,i,order)).toFixed(1)}`).join(' ');
+        frag.push(`<path d="${path}" fill="none" stroke="${palette[order % palette.length]}" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round" opacity=".95"/>`);
+      });
+      if ($('#secondary-field').value !== '无') {
+        const path = Array.from({length:140}, (_,i) => `${i ? 'L':'M'}${x(i).toFixed(1)} ${mtY(30+6*Math.sin(i*.055)+2.2*Math.sin(i*.16)).toFixed(1)}`).join(' ');
+        frag.push(`<path d="${path}" fill="none" stroke="#ed9954" stroke-width="1.9" stroke-linejoin="round" opacity=".9"/>`);
+      }
+      frag.push(`<text x="${left+pw/2}" y="${h-4}" text-anchor="middle" fill="#61738b" font-size="11" font-weight="600">${$('#x-title').value}</text>`);
+      frag.push(`<text x="15" y="${top+ph/2}" transform="rotate(-90 15 ${top+ph/2})" text-anchor="middle" fill="#5073ad" font-size="11" font-weight="600">${$('#primary-title').value}</text>`);
+      if ($('#secondary-field').value !== '无') frag.push(`<text x="${w-12}" y="${top+ph/2}" transform="rotate(90 ${w-12} ${top+ph/2})" text-anchor="middle" fill="#d19a6a" font-size="11" font-weight="600">${$('#secondary-title').value}</text>`);
+      svg.innerHTML = frag.join('');
+      $('#analysis-body').innerHTML = fields.map((field, order) => {
+        const values = Array.from({length:140}, (_,i) => pointValue(field,i,order));
+        const low = Math.min(...values), high = Math.max(...values);
+        return `<tr><td><strong>${field}</strong></td><td>${low.toFixed(2)}</td><td>${high.toFixed(2)}</td><td><span class="spread">${(high-low).toFixed(2)}</span></td><td>${unit(field)}</td></tr>`;
+      }).join('');
+    }
+    $('#field-search').addEventListener('input', event => {
+      const query = event.target.value.trim().toLowerCase();
+      $$('#primary-list .option').forEach(label => label.hidden = !label.textContent.toLowerCase().includes(query));
+    });
+    primaryInputs.forEach(input => input.addEventListener('change', () => { autoTitles(); render(); }));
+    $('#x-field').addEventListener('change', () => { render(); });
+    $('#secondary-field').addEventListener('change', () => { const field = $('#secondary-field').value; $('#secondary-title').value = field === '无' ? '' : `${metric(field)} (${unit(field)})`; render(); });
+    $$('#scale-mode button').forEach(button => button.addEventListener('click', () => {
+      $$('#scale-mode button').forEach(item => item.classList.toggle('active', item === button));
+      const custom = button.dataset.mode === 'custom'; $('#span').disabled = !custom; $('#tick').disabled = !custom;
+    }));
+    $('#reset-titles').addEventListener('click', () => { autoTitles(); render(); });
+    $('#generate').addEventListener('click', () => { render(); toast('图表预览已更新'); });
+    $('#reset-chart').addEventListener('click', () => { render(); toast('预览已重置'); });
+    $$('[data-toast]').forEach(button => button.addEventListener('click', () => toast(button.dataset.toast)));
+    ['chart-title','x-title','primary-title','secondary-title'].forEach(id => $(`#${id}`).addEventListener('change', render));
+    const resize = new ResizeObserver(() => render()); resize.observe($('.plot-wrap'));
+    render();
+  </script>
+</body>
+</html>
